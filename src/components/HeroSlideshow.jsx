@@ -1,29 +1,71 @@
+// src/components/HeroSlideshow.jsx
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
+// Usa las imágenes que subiste en /public/banner
 const SLIDES = [
   {
-    id: "franja-general",
-    img: "/zenda-hero.jpg", // puedes cambiar por una imagen más ancha si quieres
-    alt: "Cheesecakes Zenda en mesa",
+    id: "frutos-rojos-1",
+    img: "/banner/banner1-frutos-rojos.png",
+    alt: "Cheesecake de frutos rojos Zenda",
     ctaHref: "/productos",
     ctaLabel: "Compra ahora",
-    align: "bottom", // "center" | "bottom"
-  },
-  {
-    id: "limon-amapola",
-    img: "/zenda-uchuva.jpg",
-    alt: "Cheesecake de uchuva",
-    ctaHref: "/productos",
-    ctaLabel: "Pídelo a domicilio",
     align: "bottom",
   },
   {
-    id: "dama-blanca",
-    img: "/zenda-manzana.jpg",
-    alt: "Cheesecake de manzana",
+    id: "uchuva",
+    img: "/banner/banner2-uchuva.png",
+    alt: "Cheesecake de uchuva Zenda",
     ctaHref: "/productos",
     ctaLabel: "Ver catálogo",
+    align: "center",
+  },
+  {
+    id: "galletas-1",
+    img: "/banner/banner1-galletas.png",
+    alt: "Galletas saludables Zenda",
+    ctaHref: "/productos?cat=galletas",
+    ctaLabel: "Ver galletas",
+    align: "bottom",
+  },
+  {
+    id: "kiwi-1",
+    img: "/banner/banner1-kiwi.png",
+    alt: "Cheesecake de kiwi Zenda",
+    ctaHref: "/productos",
+    ctaLabel: "Pedir por WhatsApp",
+    align: "bottom",
+  },
+  {
+    id: "frutos-rojos-2",
+    img: "/banner/banner2-frutos-rojos.png",
+    alt: "Cheesecake de frutos rojos Zenda (variante)",
+    ctaHref: "/productos",
+    ctaLabel: "Comprar",
+    align: "center",
+  },
+  {
+    id: "galletas-2",
+    img: "/banner/banner2-galletas.png",
+    alt: "Galletas saludables Zenda (variante)",
+    ctaHref: "/productos?cat=galletas",
+    ctaLabel: "Quiero probar",
+    align: "bottom",
+  },
+  {
+    id: "kiwi-2",
+    img: "/banner/banner2-kiwi.png",
+    alt: "Cheesecake de kiwi Zenda (variante)",
+    ctaHref: "/productos",
+    ctaLabel: "Comprar ahora",
+    align: "bottom",
+  },
+  {
+    id: "brownies",
+    img: "/banner/banner1-brownies.png",
+    alt: "Brownies saludables Zenda",
+    ctaHref: "/productos",
+    ctaLabel: "Ver brownies",
     align: "center",
   },
 ];
@@ -34,18 +76,14 @@ export default function HeroSlideshow() {
   const isHovering = useRef(false);
 
   useEffect(() => {
-    const start = () => {
-      timerRef.current = setInterval(() => {
-        if (!isHovering.current) {
-          setIdx((i) => (i + 1) % SLIDES.length);
-        }
-      }, 6000);
-    };
-    start();
+    timerRef.current = setInterval(() => {
+      if (!isHovering.current) setIdx((i) => (i + 1) % SLIDES.length);
+    }, 6000);
     return () => clearInterval(timerRef.current);
   }, []);
 
-  const go = (n) => setIdx(((n % SLIDES.length) + SLIDES.length) % SLIDES.length);
+  const go = (n) =>
+    setIdx(((n % SLIDES.length) + SLIDES.length) % SLIDES.length);
 
   return (
     <section
@@ -53,11 +91,11 @@ export default function HeroSlideshow() {
       onMouseEnter={() => (isHovering.current = true)}
       onMouseLeave={() => (isHovering.current = false)}
     >
-      {/* alto responsivo tipo referencia */}
       <div className="relative mx-auto max-w-[1600px] overflow-hidden">
+        {/* alto similar a la referencia */}
         <div className="relative h-[58vh] min-h-[420px] max-h-[680px]">
           {SLIDES.map((s, i) => (
-            <Slide key={s.id} slide={s} active={i === idx} />
+            <Slide key={s.id} slide={s} active={i === idx} isFirst={i === 0} />
           ))}
 
           {/* Flechas */}
@@ -92,7 +130,7 @@ export default function HeroSlideshow() {
         </div>
       </div>
 
-      {/* franja informativa (opcional) */}
+      {/* franja informativa */}
       <div className="border-t bg-white/80">
         <div className="mx-auto max-w-7xl px-4 py-3 text-[13px] text-stone-700">
           Aviso: Domicilios por WhatsApp. Envíos de lunes a sábado. El precio no incluye envío. Cobertura en Sogamoso y alrededores.
@@ -102,10 +140,12 @@ export default function HeroSlideshow() {
   );
 }
 
-function Slide({ slide, active }) {
+function Slide({ slide, active, isFirst }) {
   return (
     <div
-      className={`absolute inset-0 transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0"}`}
+      className={`absolute inset-0 transition-opacity duration-700 ${
+        active ? "opacity-100" : "opacity-0"
+      }`}
       role="group"
       aria-hidden={!active}
     >
@@ -114,10 +154,14 @@ function Slide({ slide, active }) {
         src={slide.img}
         alt={slide.alt}
         className="h-full w-full object-cover"
-        fetchpriority={active ? "high" : "auto"}
+        // Prioriza la primera para LCP
+        fetchpriority={isFirst ? "high" : "auto"}
+        loading={isFirst ? "eager" : "lazy"}
+        decoding="async"
+        sizes="100vw"
       />
 
-      {/* Gradiente y CTA tipo portal */}
+      {/* Gradiente y CTA */}
       <div
         className={`absolute inset-0 ${
           slide.align === "bottom"
